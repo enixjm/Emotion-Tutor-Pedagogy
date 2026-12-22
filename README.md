@@ -207,7 +207,11 @@ SocraticLM and TutorRL were not exercised on GPU in these checks. Full-scale run
 The saved-model check used smaller student/judge models to test loading and cleanup, not evaluation quality.
 Ped-RM still emitted an NCCL shutdown warning; successful process exit and release of GPU allocations were verified.
 
-The December 4 pre-release fixes were checked with CPU regression tests covering missing intervention inputs, supported attention configurations, and unequal-length generation batches. The earlier 7B GPU checks were not rerun after these fixes. Fresh-install and full-scale results remain unverified.
+The December 4 pre-release fixes were checked with CPU regression tests covering missing intervention inputs, supported attention configurations, and unequal-length generation batches. On December 22, 2026, all 34 CPU regression tests passed; command-line help checks also passed for all 14 pipeline stages in the existing environments.
+
+The published code at commit `47075e1` was also exercised on GPU on December 22 for one `anger_wo_guideline` problem, using a Qwen2.5-7B teacher, Llama-3.1-8B student, Qwen2.5-14B judge, and Ped-RM, with a 256-token generation limit per dialogue turn. Dialogue generation, both judge rules (without fallback), finite Ped-RM scores, CSV export, and CSV-to-JSONL conversion were verified. The run exited successfully, all three model workers terminated, and GPU allocations were released.
+
+This rerun covered dialogue simulation and conversion. The earlier GPU checks for directions, component selection, intervention, saved-model compatibility, and benchmarks were not repeated. Fresh-install and full-scale results remain unverified.
 
 ## License and acknowledgements
 
