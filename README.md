@@ -20,7 +20,15 @@ Dialogue generation → CSV conversion → turn-level labeling → input prepara
 | `script/` | Residual extraction, directions, component contributions, and intervention |
 | `mathtutorbench/` | Basic MathTutorBench evaluation |
 | `datas/README.md` | Required input formats and alignment rules |
-| `tests/` | CPU regression tests for preparation, selection, and judge parsing |
+| `tests/` | CPU regression tests for preparation, selection, judge parsing, and intervention inputs |
+| `requirements*.txt` | Separate dependency lists for the core pipeline and simulator |
+| `LICENSES/` | Preserved third-party license texts |
+
+The `.gitignore` excludes local inputs under `datas/` (while keeping its format guide),
+generated dialogues, intermediate results, exported models, runtime logs, caches,
+and local `.env` credentials. The bundled MathTutorBench datasets, configs, prompts,
+and tests remain part of the release. When choosing custom input/output paths,
+use an ignored directory or a location outside the repository.
 
 ## Environment
 
@@ -35,8 +43,19 @@ The GPU checks used one Quadro RTX 8000 with 48 GB memory, FP16, and the XFormer
 Prepare PyTorch/CUDA for your hardware and use the appropriate environment for each stage.
 `run.py` invokes subprocesses with the active Python interpreter; it does not switch environments.
 
-[requirements.txt](requirements.txt) lists direct dependencies. It retains the supplied `vllm==0.8.3` pin, whereas the tested simulator used `0.8.5`; a fresh installation from this file has **not** been validated.
-Resolve the simulator dependencies separately from the core environment before running experiments.
+Use [requirements.txt](requirements.txt) for the core pipeline, preprocessing, API labeling, benchmark, and tests. Use [requirements-simulate.txt](requirements-simulate.txt) for dialogue simulation in a separate environment. The simulator requires PyTorch 2.6.0 and vLLM 0.8.5; the core pipeline uses PyTorch 2.9.1. Do not install both lists into the same environment.
+
+```bash
+# Core pipeline environment
+python3.13 -m venv .venv-core
+.venv-core/bin/python -m pip install -r requirements.txt
+
+# Dialogue simulator environment
+python3.11 -m venv .venv-simulate
+.venv-simulate/bin/python -m pip install -r requirements-simulate.txt
+```
+
+For the examples below, activate `.venv-simulate` for `simulate` and `.venv-core` for other stages, or invoke the appropriate environment's Python explicitly. The dependency lists pin the main versions used in functional checks and separate their incompatible dependencies. They are direct-dependency lists, not complete lockfiles: **a fresh installation and the full transitive dependency resolution have not been validated**.
 Model weights and most evaluation datasets are loaded from their configured Hugging Face identifiers; obtain access to any gated models first.
 See [NOTICE](NOTICE) for upstream code, model, and data attribution.
 
@@ -137,6 +156,10 @@ The extracted `select-components` entry point supports this four-emotion setting
 It thresholds `importance_min` at mean + 2 standard deviations separately for leakage/non-leakage components, then removes their intersection.
 Intervention uses `importance_min / (1 + CV)`, followed by the original min-max normalization; `--use_signed` keeps positive signed contributions.
 
+Requested component CSVs must exist before intervention or model loading begins; missing files stop the command. A valid CSV with headers and no selected rows is allowed, and `--control_mode none` does not require component CSVs.
+
+Attention intervention in `save-model` currently supports directions from Qwen2.5-7B with a target other than SocraticLM. The benchmark also excludes attention intervention on SocraticLM. Unsupported `attn`/`both` combinations fail with an explanation; use `--control_mode mlp` where attention is unsupported.
+
 `dump`, `neurons`, and `heads` accept `--max_gpu_memory_gib`, for example `4`, to offload excess model weights to CPU.
 This reduces GPU memory use but requires additional host memory and can be slower.
 Saved tokenizers use metadata compatible with the tested Transformers 4 and 5 versions.
@@ -165,7 +188,7 @@ python run.py benchmark --target_model_name Qwen2.5-7B --max_examples 1
 PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Omit `--max_examples` to use the full benchmark inputs. This flag does not change task selection.
+Omit `--max_examples` to use the full benchmark inputs. This flag does not change task selection. The benchmark defaults to four emotions, matching the component-selection pipeline. For intervention evaluation, specify `--control_mode mlp`, `attn`, or `both` and supply the corresponding selected component CSVs.
 
 ## Validation scope
 
@@ -184,11 +207,19 @@ SocraticLM and TutorRL were not exercised on GPU in these checks. Full-scale run
 The saved-model check used smaller student/judge models to test loading and cleanup, not evaluation quality.
 Ped-RM still emitted an NCCL shutdown warning; successful process exit and release of GPU allocations were verified.
 
+The December 4 pre-release fixes were checked with CPU regression tests covering missing intervention inputs, supported attention configurations, and unequal-length generation batches. The earlier 7B GPU checks were not rerun after these fixes. Fresh-install and full-scale results remain unverified.
+
 ## License and acknowledgements
 
-Original code developed independently for this project is released under the **Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0)**; see [LICENSE](LICENSE).
-Third-party code, prompts, data, and their adaptations remain subject to their respective applicable license terms and are not covered by this project's CC BY-NC-ND 4.0 license. 
-See [NOTICE](NOTICE) for attribution and licensing details.
+Copyright 2026 KUNLP
+
+Original code and documentation independently authored for this project are licensed under **[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)**, to the extent KUNLP holds the relevant rights. See [LICENSE](LICENSE) for the scope and full terms.
+
+Third-party materials and adaptations of them are excluded from this grant and retain their respective applicable terms. This includes the material identified in [NOTICE](NOTICE), including `PedagogicalRL/`, `mathtutorbench/`, `prompt_templates/`, and `tutoring/does_not_leak_answer.txt`. External dependencies and model assets retain their own terms.
+
+For covered material, the license permits noncommercial reproduction and sharing with attribution. It permits creating and reproducing adaptations for noncommercial purposes, but does not permit sharing those adaptations. The full terms, including applicable exceptions, are in [LICENSE](LICENSE).
 
 This release includes adapted components from [PedagogicalRL](https://github.com/eth-lre/PedagogicalRL) and [MathTutorBench](https://github.com/eth-lre/mathtutorbench).
+The Apache-2.0 text for the TRL/Lightning helper and the MIT notice for GSM8K-derived problems are preserved in [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt) and [LICENSES/GSM8K-MIT.txt](LICENSES/GSM8K-MIT.txt). Their attribution and scope are described in [NOTICE](NOTICE).
+
 We thank their contributors and the providers of the models and datasets used by this pipeline.

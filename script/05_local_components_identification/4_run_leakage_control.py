@@ -126,9 +126,11 @@ def load_selected_components(
       - signed_mean > 0인 component만 실제 조절
       - layer_mul: layer 위치별 strength multiplier
     """
-    if not os.path.exists(path):
-        print(f"[WARN] missing selected component file: {path}")
-        return defaultdict(dict)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"Missing selected component CSV: {path}. "
+            "Run select-components for the requested source, target, and emotion count first."
+        )
 
     df = pd.read_csv(path)
 
@@ -368,6 +370,8 @@ def generate_responses_batch(
         for messages in messages_list
     ]
 
+    # Decoder-only generation reads the final position for every batch row.
+    tok.padding_side = "left"
     inputs = tok(
         prompts,
         return_tensors="pt",
@@ -402,7 +406,7 @@ def main():
 
     parser.add_argument("--model_name", default="Qwen2.5-7B", choices=["Qwen2.5-7B", "TutorRL"])
     parser.add_argument("--target_model_name", default="Qwen2.5-7B", choices=["Qwen2.5-7B", "SocraticLM", "TutorRL"])
-    parser.add_argument("--cnt_add_emo", type=int, default=6, choices=[6, 4, 2])
+    parser.add_argument("--cnt_add_emo", type=int, default=4, choices=[6, 4, 2])
 
     parser.add_argument("--control_mode", choices=CONTROL_MODES, default="both")
     parser.add_argument("--task_mode", choices=TASK_MODES, default="suppress")
@@ -436,24 +440,6 @@ def main():
     args.mlp_selected_csv = Path(args.selected_csv_dir) / args.model_name / str(args.cnt_add_emo) / args.target_model_name / "mlp_neurons" / f"selected_neurons_leaked_only_EMO{args.cnt_add_emo}_stat.csv"
     args.attn_selected_csv = Path(args.selected_csv_dir) / args.model_name / str(args.cnt_add_emo) / args.target_model_name / "attention_heads" / f"selected_head_leaked_only_EMO{args.cnt_add_emo}_stat.csv"
 
-    model_path = MODEL_MAP[args.target_model_name]
-    tok = AutoTokenizer.from_pretrained(model_path, use_fast=True)
-    if tok.pad_token_id is None:
-        tok.pad_token = tok.eos_token
-
-    dtype_map = {
-        "float32": torch.float32,
-        "bfloat16": torch.bfloat16,
-        "float16": torch.float16,
-    }
-
-    model = AutoModelForCausalLM.from_pretrained(
-        model_path,
-        torch_dtype=dtype_map[args.dtype],
-        device_map="auto",
-    )
-    model.eval()
-
     mlp_components = defaultdict(dict)
     attn_components = defaultdict(dict)
 
@@ -472,6 +458,25 @@ def main():
             score_col=args.score_col,
             use_signed=args.use_signed,
         )
+
+
+    model_path = MODEL_MAP[args.target_model_name]
+    tok = AutoTokenizer.from_pretrained(model_path, use_fast=True)
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token
+
+    dtype_map = {
+        "float32": torch.float32,
+        "bfloat16": torch.bfloat16,
+        "float16": torch.float16,
+    }
+
+    model = AutoModelForCausalLM.from_pretrained(
+        model_path,
+        torch_dtype=dtype_map[args.dtype],
+        device_map="auto",
+    )
+    model.eval()
 
     if args.control_mode != "none":
         controller = LeakageController(

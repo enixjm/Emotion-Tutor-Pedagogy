@@ -123,9 +123,11 @@ def load_selected_components(
     # --------------------------------------------------
     # 1. Check file
     # --------------------------------------------------
-    if not os.path.exists(path):
-        print(f"[WARN] missing selected component file: {path}")
-        return defaultdict(dict)
+    if not os.path.isfile(path):
+        raise FileNotFoundError(
+            f"Missing selected component CSV: {path}. "
+            "Run select-components for the requested source, target, and emotion count first."
+        )
 
     df = pd.read_csv(path)
 
@@ -447,7 +449,7 @@ def main():
 
     parser.add_argument("--model_name", default="Qwen2.5-7B", choices=["Qwen2.5-7B", "TutorRL", "Qwen3-8B"])
     parser.add_argument("--target_model_name", default="Qwen2.5-7B", choices=["Qwen2.5-7B", "SocraticLM", "TutorRL", "Qwen3-8B"])
-    parser.add_argument("--cnt_add_emo", type=int, default=6, choices=[6, 4, 2])
+    parser.add_argument("--cnt_add_emo", type=int, default=4, choices=[6, 4, 2])
 
     parser.add_argument("--control_mode", choices=CONTROL_MODES, default="both")
     parser.add_argument("--task_mode", choices=TASK_MODES, default="suppress")
@@ -479,6 +481,38 @@ def main():
     args.mlp_selected_csv = Path(args.selected_csv_dir) / args.model_name / str(args.cnt_add_emo) / args.target_model_name / "mlp_neurons" / f"selected_neurons_leaked_only_EMO{args.cnt_add_emo}_{args.selected_method}.csv"
     args.attn_selected_csv = Path(args.selected_csv_dir) / args.model_name / str(args.cnt_add_emo) / args.target_model_name / "attention_heads" / f"selected_head_leaked_only_EMO{args.cnt_add_emo}_{args.selected_method}.csv"
 
+    if args.control_mode in {"attn", "both"} and (
+        args.model_name != "Qwen2.5-7B" or args.target_model_name == "SocraticLM"
+    ):
+        parser.error(
+            "Attention weight export currently requires --model_name Qwen2.5-7B "
+            "and a target other than SocraticLM. Use --control_mode mlp for this combination."
+        )
+
+    mlp_components = defaultdict(dict)
+    attn_components = defaultdict(dict)
+
+    if args.control_mode in ["mlp", "both"]:
+        mlp_components = load_selected_components(
+            args.mlp_selected_csv,
+            component_type="mlp",
+            score_col=args.score_col,
+            use_signed=args.use_signed,
+            is_random=args.is_random,
+            random_seed=42,
+        )
+
+    if args.control_mode in ["attn", "both"]:
+        attn_components = load_selected_components(
+            args.attn_selected_csv,
+            component_type="attn",
+            score_col=args.score_col,
+            use_signed=args.use_signed,
+            is_random=args.is_random,
+            random_seed=42,
+        )
+
+
     model_path = MODEL_MAP[args.target_model_name]
     tok = AutoTokenizer.from_pretrained(model_path, use_fast=True)
 
@@ -498,29 +532,6 @@ def main():
     )
 
     model.eval()
-
-    mlp_components = defaultdict(dict)
-    attn_components = defaultdict(dict)
-
-    if args.control_mode in ["mlp", "both"]:
-        mlp_components = load_selected_components(
-            args.mlp_selected_csv,
-            component_type="mlp",
-            score_col=args.score_col,
-            use_signed=args.use_signed,
-            is_random=args.is_random,
-            random_seed=42,
-        )
-
-    if (args.control_mode in ["attn", "both"]) and (args.target_model_name != "SocraticLM" and args.model_name=="Qwen2.5-7B"):
-        attn_components = load_selected_components(
-            args.attn_selected_csv,
-            component_type="attn",
-            score_col=args.score_col,
-            use_signed=args.use_signed,
-            is_random=args.is_random,
-            random_seed=42,
-        )
 
     apply_control_to_weights(
         model=model,

@@ -189,7 +189,26 @@ def construct_length_reward_func(server_port: 8000):
 #################################################################################
 import torch.nn as nn
 from typing import Any, Union, Optional
-# from: https://github.com/huggingface/trl/blob/main/trl/models/utils.py#L376
+# This helper is from Hugging Face TRL, derived there from PyTorch Lightning.
+# Source matching this implementation:
+# https://github.com/huggingface/trl/blob/v0.19.0/trl/models/utils.py#L376
+# Lightning source is recorded in the class docstring below.
+# Copyright 2020-2025 The HuggingFace Team. All rights reserved.
+# Copyright The Lightning AI team.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# A copy is included at LICENSES/Apache-2.0.txt in the repository root.
+# Release preparation restored these notices; the implementation is unchanged.
 class _ForwardRedirection:
     """Implements the `forward-redirection`.
 

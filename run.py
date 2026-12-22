@@ -23,7 +23,7 @@ STEPS = {
     "select-components": (COMPONENTS + "select_components.py", ".", [], "leakage 전용 컴포넌트 선택"),
     "control-turns": (COMPONENTS + "4_run_leakage_control.py", ".", ["--cnt_add_emo", "4"], "개별 응답에 개입"),
     "save-model": (COMPONENTS + "5_save_model_using_leakage_control.py", ".", ["--cnt_add_emo", "4"], "개입을 반영한 모델 저장"),
-    "benchmark": ("mathtutorbench/eval.py", ".", ["--tasks", "all", "--control_mode", "none"], "MathTutorBench 평가 (기본값: 개입 없음)"),
+    "benchmark": ("mathtutorbench/eval.py", ".", ["--tasks", "all", "--control_mode", "none", "--cnt_add_emo", "4"], "MathTutorBench 평가 (기본값: 개입 없음)"),
 }
 
 

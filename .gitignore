@@ -1,0 +1,64 @@
+# Python caches, test reports, and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+.venv*/
+venv/
+.cache/
+
+# Local credentials; examples may be committed
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Local dialogue inputs and preprocessing outputs (keep the format guide)
+/datas/*
+!/datas/README.md
+/tutoring/data/
+/data/
+
+# Generated representations, component statistics, and intervention results
+/residual_vectors/
+/shared_leakage_direction/
+/local_components_identification/
+/output/
+/mathtutorbench/results/
+/script/1_dump_residual_processed_jsonl.txt
+
+# Exported models and numerical artifacts
+/save_model_using_hook/
+/checkpoints/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.npz
+*.npy
+*.gguf
+
+# Hydra, experiment tracking, and API batch artifacts
+/outputs/
+/multirun/
+.hydra/
+wandb/
+batch_jobs/
+*.log
+
+# Internal provenance is archived outside this public directory
+/SOURCES.json

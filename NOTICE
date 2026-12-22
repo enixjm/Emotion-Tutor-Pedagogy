@@ -1,17 +1,18 @@
 Student Emotional States Shift the Pedagogical Behavior of LLM Tutors
 
-Copyright (c) 2026 KUNLP (Konkuk University Natural Language Processing Lab)
+Copyright 2026 KUNLP
 
-Original code developed independently for this project is provided under the
-Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International
-License (CC BY-NC-ND 4.0); see LICENSE.
+Original code and documentation independently authored for this project are
+provided under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0
+International (CC BY-NC-ND 4.0), to the extent KUNLP holds the relevant rights.
+See LICENSE for the scope and full terms.
 
-Third-party code, prompts, data, model assets, and their adaptations remain
-subject to their respective applicable license terms and are not covered by
-this project's CC BY-NC-ND 4.0 license.
-
-This NOTICE records attribution and licensing details; it does not replace
-or relicense upstream material.
+Third-party materials and adaptations of them are excluded from this license
+grant and remain subject to their respective applicable terms. The exclusions
+include PedagogicalRL/, mathtutorbench/, prompt_templates/, and
+tutoring/does_not_leak_answer.txt, as described below. External dependencies
+and model assets retain their own terms. This NOTICE records attribution;
+it does not replace or relicense upstream material.
 
 PedagogicalRL
 -------------
@@ -19,6 +20,9 @@ The PedagogicalRL/ directory includes code and prompts adapted from the work of
 David Dinucu-Jianu, Jakub Macina, Nico Daheim, Ido Hakimi, Iryna Gurevych, and
 Mrinmaya Sachan. Their framework supplies the tutor-student simulation and
 pedagogical evaluation components used here.
+
+Copies of its teacher prompts are also included under prompt_templates/;
+the leakage-judge prompt is copied to tutoring/does_not_leak_answer.txt.
 
 Source: https://github.com/eth-lre/PedagogicalRL
 Paper: https://aclanthology.org/2025.emnlp-main.15/
@@ -29,6 +33,27 @@ License: https://creativecommons.org/licenses/by/4.0/legalcode
 Local changes include emotion-conditioned configurations and prompts, local CSV
 export, memory controls, judge JSON parsing, and process startup/cleanup fixes.
 The retained subset excludes the upstream training entry points.
+
+Embedded TRL and PyTorch Lightning helper
+-----------------------------------------
+PedagogicalRL/src/utils/utils.py includes _ForwardRedirection, obtained through
+PedagogicalRL. The class implementation matches Hugging Face TRL v0.19.0,
+which identifies PyTorch Lightning as its source. These portions retain
+Apache License 2.0 terms independently of PedagogicalRL's general declaration.
+
+Copyright 2020-2025 The HuggingFace Team. All rights reserved.
+Copyright The Lightning AI team.
+
+TRL source:
+https://github.com/huggingface/trl/blob/v0.19.0/trl/models/utils.py#L376
+Lightning source:
+https://github.com/Lightning-AI/pytorch-lightning/blob/02311d03fb982560246eead7c08104481fac9579/src/lightning/pytorch/strategies/strategy.py
+License copy: LICENSES/Apache-2.0.txt
+Official license: https://www.apache.org/licenses/LICENSE-2.0.txt
+
+The upstream adaptation accepts a callable in place of Lightning's method-name
+argument and adjusts type annotations. This release preserves the supplied
+helper implementation and restores its source, copyright, and license notices.
 
 MathTutorBench
 --------------
@@ -42,10 +67,10 @@ Paper: https://aclanthology.org/2025.emnlp-main.11/
 
 The upstream README badge identifies CC BY 4.0, while its License section and
 the project website identify CC BY-SA 4.0. These declarations were checked on
-2026-12-02 and are inconsistent. 
-The original and adapted MathTutorBench materials are excluded from this
-project's CC BY-NC-ND 4.0 license and remain subject to their applicable
-upstream license terms, including any ShareAlike requirements.
+2026-12-04 and are inconsistent. This repository does not resolve that difference
+or grant rights under the project license over the upstream material. Confirm the applicable
+terms with the upstream maintainers for a redistribution that depends on this
+distinction.
 License references:
 https://creativecommons.org/licenses/by/4.0/legalcode
 https://creativecommons.org/licenses/by-sa/4.0/legalcode
@@ -63,7 +88,7 @@ The following files were copied unchanged from the supplied research archive:
 The MathTutorBench paper describes this data as combining MathDial and Bridge.
 The bundled records have no field separating those two sources. Both source
 attributions and their respective data terms therefore need to be preserved.
-These data are not covered by the project's CC BY-NC-ND 4.0 license.
+These data are excluded from the project's CC BY-NC-ND 4.0 license grant.
 
 MathDial authors: Jakub Macina, Nico Daheim, Sankalan Chowdhury, Tanmay Sinha,
 Manu Kapur, Iryna Gurevych, and Mrinmaya Sachan.
@@ -75,13 +100,20 @@ label to match its dataset card. MathDial's underlying math problems are from
 GSM8K, which the MathDial README identifies as MIT-licensed.
 License: https://creativecommons.org/licenses/by/4.0/legalcode
 
+GSM8K problem text is present in both bundled files. This material retains
+its MIT terms independently of the MathDial conversation annotations.
+Copyright (c) 2021 OpenAI
+Source: https://github.com/openai/grade-school-math
+License copy: LICENSES/GSM8K-MIT.txt
+Upstream license: https://github.com/openai/grade-school-math/blob/master/LICENSE
+
 Bridge authors: Rose E. Wang, Qingyang Zhang, Carly Robinson, Susanna Loeb,
 and Dorottya Demszky.
 Dataset: https://huggingface.co/datasets/rose-e-wang/bridge
 Paper: https://aclanthology.org/2024.naacl-long.120/
 Upstream dataset declaration: Creative Commons Attribution-NonCommercial 4.0
-International (CC BY-NC 4.0). Its noncommercial condition applies to the Bridge-derived data.
-These data remain subject to their applicable upstream license terms.
+International (CC BY-NC 4.0). Its noncommercial condition applies to the
+Bridge-derived data; those terms remain independently applicable.
 License: https://creativecommons.org/licenses/by-nc/4.0/legalcode
 
 External dependencies and model assets

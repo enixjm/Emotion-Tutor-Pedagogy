@@ -1,2 +1,0 @@
-# Shared basic runtime dependencies.
--r ../requirements.txt

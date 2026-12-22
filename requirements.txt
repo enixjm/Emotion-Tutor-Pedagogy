@@ -1,32 +1,21 @@
-# Basic code dependencies. Original vLLM/Hydra/OmegaConf versions retained.
-# Install a PyTorch/CUDA build compatible with the target GPU environment.
-# This is a direct-dependency list, not a validated environment lockfile.
-torch
-vllm==0.8.3
-transformers
-huggingface_hub
-accelerate
-bitsandbytes
+# Core pipeline, input preparation/API labeling, benchmark, and CPU tests.
+# Functional checks used Python 3.13; simulation has a separate environment.
+# Install a GPU-compatible PyTorch 2.9.1 build before this file if needed.
+# These direct dependencies are not a fully resolved/clean-install-tested lockfile.
+# For dialogue simulation use requirements-simulate.txt in Python 3.11 instead.
+torch==2.9.1
+transformers==5.19.0
+accelerate==1.12.0
+# Intersect Transformers 5.19 and datasets 4.5 requirements.
+huggingface_hub>=1.31.0,<2.0
 numpy
 pandas
 openpyxl
 tqdm
 jinja2
-datasets
-hydra-core==1.3.2
-omegaconf==2.3.0
-pydantic
+datasets==4.5.0
+pydantic>=2,<3
 PyYAML
-python-dotenv
-wandb
-openai
-google-generativeai
 requests
-multiprocess
-psutil
-nvidia-ml-py
-deepspeed
-math-verify
-sympy
-sacrebleu==2.5.1
-scikit-learn==1.6.1
+sacrebleu==2.6.0
+scikit-learn==1.8.0

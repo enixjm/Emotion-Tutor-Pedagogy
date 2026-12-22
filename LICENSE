@@ -1,10 +1,23 @@
-## License
+Copyright 2026 KUNLP
+SPDX-License-Identifier: CC-BY-NC-ND-4.0
 
-Copyright (c) 2026 KUNLP (Konkuk University Natural Language Processing Lab)
+Project license scope
+---------------------
+The CC BY-NC-ND 4.0 license below applies only to original code and
+documentation independently authored for this project, to the extent KUNLP
+holds the relevant rights.
 
-Original code developed independently for this project is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License ([CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/)).
+Third-party materials and adaptations of them are excluded from this license
+grant and remain subject to their respective applicable terms. This includes
+the third-party code, prompts, and data identified in NOTICE, including
+PedagogicalRL/, mathtutorbench/, prompt_templates/, and
+tutoring/does_not_leak_answer.txt. External dependencies and model assets
+retain their own terms. See NOTICE for attribution and exceptions.
 
-Third-party materials and their adaptations are excluded from this license and remain subject to their respective applicable license terms. See [NOTICE](NOTICE) for attribution and licensing details.
+The following is the unmodified official license text:
+https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.txt
+
+Attribution-NonCommercial-NoDerivatives 4.0 International
 
 =======================================================================
 
@@ -406,3 +419,4 @@ the avoidance of doubt, this paragraph does not form part of the
 public licenses.
 
 Creative Commons may be contacted at creativecommons.org.
+
